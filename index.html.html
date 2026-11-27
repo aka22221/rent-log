@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Rent Log — 40-Unit Landlord Tracker</title>
+  <style>
+    /* ==========================================================================
+       Design System & High-Contrast Mobile-First Tokens
+       ========================================================================== */
+    :root {
+      --bg-page: #eef2f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --border-light: #cbd5e1;
+      --border-strong: #334155;
+      --border-dark: #0f172a;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --emerald-50: #ecfdf5;
+      --emerald-border: #34d399;
+
+      --indigo-700: #4338ca;
+      --indigo-800: #3730a3;
+      --indigo-50: #eef2ff;
+      --indigo-border: #818cf8;
+
+      --amber-800: #92400e;
+      --amber-50: #fffbeb;
+      --amber-border: #f59e0b;
+
+      --red-700: #b91c1c;
+      --red-800: #991b1b;
+      --red-50: #fef2f2;
+      --red-border: #f87171;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-modal: 0 24px 48px rgba(15, 23, 42, 0.28);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       Sticky Top Header & Page Shell
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-surface);
+      border-bottom: 2px solid var(--border-dark);
+      box-shadow: var(--shadow-card);
+    }
+
+    .top-header-inner {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .top-header-inner {
+        padding: 14px 24px;
+      }
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.925rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .month-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .month-control {
+        width: auto;
+      }
+    }
+
+    .month-label {
+      font-size: 0.875rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .month-input {
+      flex: 1;
+      min-height: 48px;
+      padding: 8px 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .month-input:focus {
+      outline: 3px solid var(--emerald-700);
+      outline-offset: 1px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px 14px 72px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 22px 24px 80px;
+      }
+    }
+
+    /* ==========================================================================
+       Status Banner
+       ========================================================================== */
+    .status-banner {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.975rem;
+      font-weight: 800;
+    }
+
+    .status-banner.is-success {
+      background-color: var(--emerald-50);
+      border-color: var(--emerald-700);
+      color: var(--emerald-800);
+    }
+
+    .status-banner.is-warning {
+      background-color: var(--amber-50);
+      border-color: var(--amber-800);
+      color: var(--amber-800);
+    }
+
+    .status-banner.is-error {
+      background-color: var(--red-50);
+      border-color: var(--red-700);
+      color: var(--red-700);
+    }
+
+    .banner-dismiss {
+      min-height: 44px;
+      min-width: 44px;
+      border: 2px solid currentColor;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       4 Top KPI Summary Cards
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .kpi-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-primary {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .kpi-secondary {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .kpi-sub {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .text-emerald { color: var(--emerald-700); }
+    .text-indigo { color: var(--indigo-700); }
+    .text-amber { color: var(--amber-800); }
+
+    /* ==========================================================================
+       3 Navigation Tabs
+       ========================================================================== */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .tabs-bar {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+    }
+
+    .tab-btn {
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--border-dark);
+      border-color: var(--border-dark);
+      color: #ffffff;
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 800;
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.is-active .tab-badge {
+      background-color: var(--emerald-700);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       Filter & Search Panel
+       ========================================================================== */
+    .filter-panel {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-controls-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .filter-controls-row {
+        grid-template-columns: 1fr 270px;
+      }
+    }
+
+    .mini-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .input-field,
+    .select-field {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .input-field:focus,
+    .select-field:focus {
+      outline: 3px solid var(--emerald-700);
+      outline-offset: 1px;
+      background-color: var(--bg-surface);
+    }
+
+    .building-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .building-pill {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-light);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .building-pill.is-active {
+      background-color: var(--emerald-700);
+      border-color: var(--emerald-800);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       Cards & Quick Logging Controls
+       ========================================================================== */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .unit-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .unit-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .unit-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unit-code {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .unit-building {
+      font-size: 0.875rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .badge-sec8 {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--indigo-50);
+      color: var(--indigo-800);
+      border: 1.5px solid var(--indigo-border);
+    }
+
+    .badge-partial {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--amber-50);
+      color: var(--amber-800);
+      border: 1.5px solid var(--amber-border);
+    }
+
+    .badge-paid {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--emerald-50);
+      color: var(--emerald-800);
+      border: 1.5px solid var(--emerald-border);
+    }
+
+    .badge-unreceived {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--red-50);
+      color: var(--red-700);
+      border: 1.5px solid var(--red-border);
+    }
+
+    .tenant-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .amounts-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 479px) {
+      .amounts-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .amount-box-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .amount-box-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .quick-log-box {
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quick-fields-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .quick-fields-grid {
+        grid-template-columns: 160px 1fr;
+      }
+    }
+
+    .method-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .method-btn {
+      min-height: 50px;
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.925rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .method-btn.is-selected {
+      background-color: var(--border-dark);
+      border-color: var(--border-dark);
+      color: #ffffff;
+    }
+
+    .quick-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-primary-log {
+      flex: 1;
+      min-width: 220px;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--emerald-800);
+      background-color: var(--emerald-700);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary-log:hover {
+      background-color: var(--emerald-800);
+    }
+
+    .btn-hap {
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--indigo-700);
+      background-color: var(--indigo-50);
+      color: var(--indigo-800);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-hap:hover {
+      background-color: var(--indigo-700);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       Paid & HAP Log Sections
+       ========================================================================== */
+    .log-section-title {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .log-item {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .log-note {
+      margin-top: 4px;
+      font-size: 0.925rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--border-strong);
+    }
+
+    .hap-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hap-amt-inline {
+      width: 125px;
+      min-height: 48px;
+      padding: 8px 10px;
+      font-size: 0.975rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .btn-delete {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--red-700);
+      background-color: var(--red-50);
+      color: var(--red-700);
+      font-size: 0.925rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background-color: var(--red-700);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       40 Units & Splits Editor + Action Toolbar
+       ========================================================================== */
+    .utility-toolbar {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .action-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-muted);
+    }
+
+    .btn-save-unit {
+      min-height: 48px;
+      padding: 10px 22px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--emerald-800);
+      background-color: var(--emerald-700);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-save-unit:hover {
+      background-color: var(--emerald-800);
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .editor-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .editor-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .editor-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1.5px solid var(--border-light);
+    }
+
+    .total-contract-pill {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    /* ==========================================================================
+       Configurable Google Sheets Sync Card & Live Status Indicator
+       ========================================================================== */
+    .sync-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sync-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sync-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .sync-status-pill.is-idle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .sync-status-pill.is-syncing {
+      background-color: var(--indigo-50);
+      border-color: var(--indigo-border);
+      color: var(--indigo-800);
+    }
+
+    .sync-status-pill.is-synced {
+      background-color: var(--emerald-50);
+      border-color: var(--emerald-border);
+      color: var(--emerald-800);
+    }
+
+    .sync-status-pill.is-error {
+      background-color: var(--red-50);
+      border-color: var(--red-border);
+      color: var(--red-700);
+    }
+
+    .sync-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .sync-input-row .input-field {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .sync-hint {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       Empty State & Confirmation Modal
+       ========================================================================== */
+    .empty-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar with Month Selector (YYYY-MM) -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <div>
+        <h1 class="brand-title">Quick Rent Log</h1>
+        <p class="brand-subtitle">40-Unit In-Person Rent &amp; Section 8 HAP Tracker</p>
+      </div>
+      <div class="month-control">
+        <label for="monthSelector" class="month-label">Month (YYYY-MM)</label>
+        <input type="month" id="monthSelector" class="month-input tabular-nums" />
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Feedback Banner -->
+    <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite">
+      <span id="statusBannerText"></span>
+      <button type="button" id="dismissBannerBtn" class="banner-dismiss" aria-label="Dismiss message">✕</button>
+    </div>
+
+    <!-- 4 Required Top KPI Summary Cards -->
+    <section aria-label="Monthly KPI summary" class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label">Unpaid Tenant Balance</div>
+        <div class="kpi-value-row">
+          <span id="kpiUnpaidBalance" class="kpi-primary text-amber tabular-nums">$0</span>
+          <span id="kpiUnpaidCount" class="kpi-secondary tabular-nums">0 units</span>
+        </div>
+        <div id="kpiUnpaidSub" class="kpi-sub">Remaining tenant portion due</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">Tenant Collected This Month</div>
+        <div class="kpi-value-row">
+          <span id="kpiTenantCollected" class="kpi-primary text-emerald tabular-nums">$0</span>
+          <span id="kpiTenantExpected" class="kpi-secondary tabular-nums">of $0</span>
+        </div>
+        <div id="kpiTenantSub" class="kpi-sub tabular-nums">In-person tenant collections</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">Section 8 HAP Collected / Expected</div>
+        <div class="kpi-value-row">
+          <span id="kpiHapCollected" class="kpi-primary text-indigo tabular-nums">$0</span>
+          <span id="kpiHapExpected" class="kpi-secondary tabular-nums">/ $0</span>
+        </div>
+        <div id="kpiHapSub" class="kpi-sub tabular-nums">0 HAP units pending</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-label">Total Contract Rent Expected</div>
+        <div class="kpi-value-row">
+          <span id="kpiTotalContract" class="kpi-primary tabular-nums">$0</span>
+          <span id="kpiTotalCollected" class="kpi-secondary tabular-nums">$0 in</span>
+        </div>
+        <div id="kpiTotalSub" class="kpi-sub tabular-nums">Tenant + Section 8 combined</div>
+      </article>
+    </section>
+
+    <!-- 3 View Tabs -->
+    <nav aria-label="Tracker views" class="tabs-bar" role="tablist">
+      <button type="button" id="tabUnpaid" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="unpaid">
+        <span>Unpaid Tenant</span>
+        <span id="badgeUnpaid" class="tab-badge tabular-nums">0</span>
+      </button>
+      <button type="button" id="tabLog" class="tab-btn" role="tab" aria-selected="false" data-tab="log">
+        <span>Paid &amp; HAP Log</span>
+        <span id="badgeLog" class="tab-badge tabular-nums">0</span>
+      </button>
+      <button type="button" id="tabUnits" class="tab-btn" role="tab" aria-selected="false" data-tab="units">
+        <span>40 Units &amp; Splits</span>
+        <span class="tab-badge tabular-nums">40</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: Unpaid Tenant View -->
+    <section id="viewUnpaid" role="tabpanel" aria-labelledby="tabUnpaid">
+      <div class="filter-panel">
+        <div class="filter-controls-row">
+          <div>
+            <label for="unpaidSearchInput" class="mini-label">Search Unit, Tenant, or Building</label>
+            <input
+              type="search"
+              id="unpaidSearchInput"
+              class="input-field"
+              placeholder="Search unit #, tenant name, building, or Section 8..."
+            />
+          </div>
+          <div>
+            <label for="unpaidBuildingSelect" class="mini-label">Filter by Building</label>
+            <select id="unpaidBuildingSelect" class="select-field">
+              <option value="ALL">All Buildings (40 Units)</option>
+            </select>
+          </div>
+        </div>
+        <div id="buildingPillsContainer" class="building-pills" aria-label="Quick building filter"></div>
+      </div>
+
+      <div id="unpaidUnitsList" class="cards-stack"></div>
+    </section>
+
+    <!-- TAB 2: Paid & HAP Log View -->
+    <section id="viewLog" class="hidden" role="tabpanel" aria-labelledby="tabLog">
+      <div class="filter-panel">
+        <div class="filter-controls-row">
+          <div>
+            <label for="logSearchInput" class="mini-label">Search Logged Payments or HAP Units</label>
+            <input
+              type="search"
+              id="logSearchInput"
+              class="input-field"
+              placeholder="Search unit #, tenant name, building, or note..."
+            />
+          </div>
+          <div>
+            <label for="logBuildingSelect" class="mini-label">Filter by Building</label>
+            <select id="logBuildingSelect" class="select-field">
+              <option value="ALL">All Buildings (40 Units)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-stack">
+        <div>
+          <h2 class="log-section-title">Logged Tenant Payments (<span id="logMonthTitle"></span>)</h2>
+          <div id="tenantPaymentsLogList" class="cards-stack"></div>
+        </div>
+
+        <div>
+          <h2 class="log-section-title">Section 8 HAP Status &amp; Quick Logging</h2>
+          <div id="hapStatusUnitsList" class="cards-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 40 Units & Splits Editor View -->
+    <section id="viewUnits" class="hidden" role="tabpanel" aria-labelledby="tabUnits">
+      <!-- Configurable Google Sheets Webhook Settings & Live Status -->
+      <div class="sync-card" aria-label="Google Sheets background sync settings">
+        <div class="sync-header-row">
+          <h2 class="sync-title">Google Sheets Auto-Sync Webhook</h2>
+          <span id="sheetSyncStatusPill" class="sync-status-pill is-idle tabular-nums" role="status" aria-live="polite">
+            Sync: Not Configured
+          </span>
+        </div>
+        <div class="sync-input-row">
+          <div style="flex:1;min-width:240px;">
+            <label for="webhookUrlInput" class="mini-label">Apps Script Web App URL (/exec)</label>
+            <input
+              type="url"
+              id="webhookUrlInput"
+              class="input-field"
+              placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec"
+            />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" id="saveWebhookBtn" class="btn-secondary">Save Webhook URL</button>
+          </div>
+        </div>
+        <p class="sync-hint">
+          Posts tenant payments, payment undos/deletes, and Section 8 HAP changes in the background without slowing down local logging.
+        </p>
+      </div>
+
+      <div class="utility-toolbar">
+        <div class="filter-controls-row">
+          <div>
+            <label for="unitsSearchInput" class="mini-label">Search 40 Units &amp; Splits</label>
+            <input
+              type="search"
+              id="unitsSearchInput"
+              class="input-field"
+              placeholder="Search unit label, tenant name, building, or Section 8..."
+            />
+          </div>
+          <div>
+            <label for="unitsBuildingSelect" class="mini-label">Filter by Building</label>
+            <select id="unitsBuildingSelect" class="select-field">
+              <option value="ALL">All Buildings (40 Units)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-buttons-row">
+          <button type="button" id="exportCsvBtn" class="btn-secondary">Export CSV</button>
+          <button type="button" id="exportJsonBtn" class="btn-secondary">Export JSON</button>
+          <button type="button" id="resetDefaultsBtn" class="btn-delete">Reset Defaults</button>
+        </div>
+      </div>
+
+      <div id="unitsEditorList" class="cards-stack"></div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal (no native alert/confirm) -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <h2 id="confirmModalTitle" class="modal-title">Confirm Action</h2>
+      <p id="confirmModalMessage" class="modal-body">Are you sure?</p>
+      <div class="modal-actions">
+        <button type="button" id="confirmCancelBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="confirmProceedBtn" class="btn-delete">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'quick_rent_log_40_units_v4';
+      var WEBHOOK_STORAGE_KEY = 'quick_rent_log_gsheet_webhook_v1';
+      var DEFAULT_GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/REPLACE_WITH_YOUR_WEB_APP_ID/exec';
+      var memoryStorage = {};
+      var storageWarningShown = false;
+
+      // Per-unit draft state for Unpaid card inputs (amount, method, note)
+      var unpaidDrafts = {};
+      // Per-unit draft amount for HAP quick logging in Paid & HAP Log tab
+      var hapAmountDrafts = {};
+      var pendingConfirmAction = null;
+
+      // Live background sync indicator state
+      var syncIndicatorState = {
+        mode: 'idle', // 'idle' | 'syncing' | 'synced' | 'error'
+        label: ''
+      };
+
+      /* ========================================================================
+         Formatting, Date, Escaping & Sandbox-Safe Storage Helpers
+         ======================================================================== */
+      function roundMoney(val) {
+        var num = Number(val);
+        if (!Number.isFinite(num)) return 0;
+        return Math.round((num + Number.EPSILON) * 100) / 100;
+      }
+
+      function formatCurrency(val) {
+        var num = roundMoney(val);
+        return '$' + num.toLocaleString('en-US', {
+          minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function getCurrentMonthKey() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        return y + '-' + m;
+      }
+
+      function getTodayDateString() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatMonthLabel(monthKey) {
+        if (!monthKey || typeof monthKey !== 'string' || monthKey.indexOf('-') < 0) {
+          return monthKey || '';
+        }
+        var parts = monthKey.split('-');
+        var year = parseInt(parts[0], 10);
+        var monthIdx = parseInt(parts[1], 10) - 1;
+        if (!Number.isFinite(year) || !Number.isFinite(monthIdx) || monthIdx < 0 || monthIdx > 11) {
+          return monthKey;
+        }
+        var dt = new Date(year, monthIdx, 1);
+        return dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/`/g, '&#96;');
+      }
+
+      function readStorage(key) {
+        try {
+          if (window && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (err) {
+          if (!storageWarningShown) {
+            storageWarningShown = true;
+            console.warn('Browser localStorage unavailable; using session memory fallback:', err);
+          }
+        }
+        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+      }
+
+      function writeStorage(key, value) {
+        memoryStorage[key] = String(value);
+        try {
+          if (window && window.localStorage) {
+            window.localStorage.setItem(key, String(value));
+          }
+        } catch (err) {
+          if (!storageWarningShown) {
+            storageWarningShown = true;
+            console.warn('Browser localStorage write blocked; kept in memory fallback:', err);
+          }
+        }
+      }
+
+      function createDefaultUnits() {
+        var buildings = [
+          { name: 'Oak Street Apts', prefix: 'Oak', count: 12 },
+          { name: 'Maple Court', prefix: 'Maple', count: 10 },
+          { name: 'Cedar Commons', prefix: 'Cedar', count: 10 },
+          { name: 'Birch Terrace', prefix: 'Birch', count: 8 }
+        ];
+        var sampleTenants = [
+          'D. Washington', 'M. Alvarez', 'R. Patel', 'K. Kowalski', 'T. Nguyen',
+          'S. Brooks', 'J. Morales', 'L. Chen', 'H. Okafor', 'C. Gallagher',
+          'P. Rivera', 'E. Novak', 'A. Hussain', 'B. Lindqvist', 'N. Morales',
+          'G. Castellanos', 'F. Al-Mansoor', 'W. McAllister', 'Y. Takahashi', 'V. Popovic'
+        ];
+
+        var units = [];
+        var unitCounter = 1;
+
+        for (var bIdx = 0; bIdx < buildings.length; bIdx++) {
+          var b = buildings[bIdx];
+          for (var u = 1; u <= b.count; u++) {
+            var numStr = unitCounter < 10 ? '0' + unitCounter : String(unitCounter);
+            var unitLabel = b.prefix + ' #' + (100 + u);
+            var tenantName = sampleTenants[(unitCounter - 1) % sampleTenants.length] + ' (' + numStr + ')';
+            var isSection8 = unitCounter % 3 === 0;
+            var tenantExpected = isSection8
+              ? 250 + ((unitCounter * 35) % 300)
+              : 950 + ((unitCounter * 50) % 450);
+            var hapExpected = isSection8
+              ? 750 + ((unitCounter * 45) % 400)
+              : 0;
+
+            units.push({
+              id: 'unit-' + numStr,
+              unitLabel: unitLabel,
+              building: b.name,
+              tenantName: tenantName,
+              tenantExpected: roundMoney(tenantExpected),
+              hapExpected: roundMoney(hapExpected)
+            });
+            unitCounter += 1;
+          }
+        }
+        return units;
+      }
+
+      function createSeedLogs(units, monthKey) {
+        var today = getTodayDateString();
+        var payments = [];
+        var hapReceipts = [];
+
+        if (units.length > 0) {
+          payments.push({
+            id: 'seed-pay-1',
+            unitId: units[0].id,
+            month: monthKey,
+            amount: units[0].tenantExpected,
+            method: 'Cash',
+            note: 'Collected at door',
+            date: today,
+            createdAt: Date.now() - 20000
+          });
+        }
+
+        var firstHapUnit = null;
+        for (var i = 0; i < units.length; i++) {
+          if (units[i].hapExpected > 0) {
+            firstHapUnit = units[i];
+            break;
+          }
+        }
+        if (firstHapUnit) {
+          hapReceipts.push({
+            id: 'seed-hap-1',
+            unitId: firstHapUnit.id,
+            month: monthKey,
+            amount: firstHapUnit.hapExpected,
+            date: today,
+            createdAt: Date.now() - 10000
+          });
+        }
+
+        return {
+          payments: payments,
+          hapReceipts: hapReceipts
+        };
+      }
+
+      function normalizeUnit(raw, fallback) {
+        var base = fallback || {
+          id: 'unit-01',
+          unitLabel: 'Unit #101',
+          building: 'Oak Street Apts',
+          tenantName: 'Tenant',
+          tenantExpected: 1000,
+          hapExpected: 0
+        };
+        if (!raw || typeof raw !== 'object') {
+          return {
+            id: base.id,
+            unitLabel: base.unitLabel,
+            building: base.building,
+            tenantName: base.tenantName,
+            tenantExpected: roundMoney(base.tenantExpected),
+            hapExpected: roundMoney(base.hapExpected)
+          };
+        }
+        var tExp = raw.tenantExpected !== undefined
+          ? raw.tenantExpected
+          : (raw.tenantPortion !== undefined ? raw.tenantPortion : base.tenantExpected);
+        var hExp = raw.hapExpected !== undefined
+          ? raw.hapExpected
+          : (raw.hapPortion !== undefined ? raw.hapPortion : base.hapExpected);
+
+        return {
+          id: String(raw.id || base.id),
+          unitLabel: String(raw.unitLabel || raw.unitNumber || base.unitLabel).trim() || base.unitLabel,
+          building: String(raw.building || base.building).trim() || base.building,
+          tenantName: String(raw.tenantName || base.tenantName).trim() || base.tenantName,
+          tenantExpected: Math.max(0, roundMoney(tExp)),
+          hapExpected: Math.max(0, roundMoney(hExp))
+        };
+      }
+
+      function createDefaultState() {
+        var units = createDefaultUnits();
+        var monthKey = getCurrentMonthKey();
+        var seed = createSeedLogs(units, monthKey);
+        return {
+          selectedMonth: monthKey,
+          activeTab: 'unpaid',
+          buildingFilter: 'ALL',
+          unpaidSearch: '',
+          logSearch: '',
+          unitsSearch: '',
+          units: units,
+          payments: seed.payments,
+          hapReceipts: seed.hapReceipts
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = readStorage(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          var parsed = JSON.parse(raw);
+          var def = createDefaultState();
+
+          var rawUnits = Array.isArray(parsed.units) && parsed.units.length > 0 ? parsed.units : def.units;
+          var units = rawUnits.map(function (u, i) {
+            return normalizeUnit(u, def.units[i]);
+          });
+
+          var payments = Array.isArray(parsed.payments) ? parsed.payments.filter(function (p) {
+            return p && typeof p.unitId === 'string' && typeof p.month === 'string' && Number(p.amount) > 0;
+          }).map(function (p) {
+            return {
+              id: String(p.id || ('pay-' + Math.random().toString(36).slice(2, 8))),
+              unitId: p.unitId,
+              month: p.month,
+              amount: roundMoney(p.amount),
+              method: ['Cash', 'Check', 'Money Order'].indexOf(p.method) >= 0 ? p.method : 'Cash',
+              note: typeof p.note === 'string' ? p.note : '',
+              date: String(p.date || getTodayDateString()),
+              createdAt: Number(p.createdAt) || Date.now()
+            };
+          }) : [];
+
+          var hapReceipts = Array.isArray(parsed.hapReceipts) ? parsed.hapReceipts.filter(function (h) {
+            return h && typeof h.unitId === 'string' && typeof h.month === 'string' && Number(h.amount) >= 0;
+          }).map(function (h) {
+            return {
+              id: String(h.id || ('hap-' + Math.random().toString(36).slice(2, 8))),
+              unitId: h.unitId,
+              month: h.month,
+              amount: roundMoney(h.amount),
+              date: String(h.date || getTodayDateString()),
+              createdAt: Number(h.createdAt) || Date.now()
+            };
+          }) : [];
+
+          var tab = ['unpaid', 'log', 'units'].indexOf(parsed.activeTab) >= 0 ? parsed.activeTab : 'unpaid';
+
+          return {
+            selectedMonth: typeof parsed.selectedMonth === 'string' && parsed.selectedMonth ? parsed.selectedMonth : def.selectedMonth,
+            activeTab: tab,
+            buildingFilter: typeof parsed.buildingFilter === 'string' ? parsed.buildingFilter : 'ALL',
+            unpaidSearch: typeof parsed.unpaidSearch === 'string' ? parsed.unpaidSearch : '',
+            logSearch: typeof parsed.logSearch === 'string' ? parsed.logSearch : '',
+            unitsSearch: typeof parsed.unitsSearch === 'string' ? parsed.unitsSearch : '',
+            units: units,
+            payments: payments,
+            hapReceipts: hapReceipts
+          };
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return createDefaultState();
+        }
+      }
+
+      var state = loadState();
+
+      function saveState() {
+        try {
+          writeStorage(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      /* ========================================================================
+         Configurable Google Sheets Webhook Storage & Non-Blocking Background Sync
+         ======================================================================== */
+      function isConfiguredWebhookUrl(url) {
+        var trimmed = String(url || '').trim();
+        if (!trimmed) return false;
+        if (trimmed.indexOf('REPLACE_WITH_YOUR_WEB_APP_ID') >= 0) return false;
+        return /^https?:\/\//i.test(trimmed);
+      }
+
+      function loadWebhookUrl() {
+        try {
+          var saved = readStorage(WEBHOOK_STORAGE_KEY);
+          if (typeof saved === 'string' && saved.trim().length > 0) {
+            return saved.trim();
+          }
+        } catch (err) {
+          console.warn('Unable to read saved webhook URL:', err);
+        }
+        return DEFAULT_GOOGLE_SHEET_WEBHOOK_URL;
+      }
+
+      function saveWebhookUrl(url) {
+        var clean = String(url || '').trim();
+        writeStorage(WEBHOOK_STORAGE_KEY, clean);
+        return clean;
+      }
+
+      var googleSheetWebhookUrl = loadWebhookUrl();
+
+      function renderSyncStatusPill() {
+        var pill = document.getElementById('sheetSyncStatusPill');
+        if (!pill) return;
+
+        pill.classList.remove('is-idle', 'is-syncing', 'is-synced', 'is-error');
+
+        if (!isConfiguredWebhookUrl(googleSheetWebhookUrl)) {
+          pill.classList.add('is-idle');
+          pill.textContent = 'Sync: Webhook Not Configured';
+          return;
+        }
+
+        if (syncIndicatorState.mode === 'syncing') {
+          pill.classList.add('is-syncing');
+          pill.textContent = syncIndicatorState.label || 'Sync: Sending to Google Sheet...';
+          return;
+        }
+
+        if (syncIndicatorState.mode === 'synced') {
+          pill.classList.add('is-synced');
+          pill.textContent = syncIndicatorState.label || 'Sync: Sent to Sheet';
+          return;
+        }
+
+        if (syncIndicatorState.mode === 'error') {
+          pill.classList.add('is-error');
+          pill.textContent = syncIndicatorState.label || 'Sync: Offline / Failed (Saved Locally)';
+          return;
+        }
+
+        pill.classList.add('is-idle');
+        pill.textContent = syncIndicatorState.label || 'Sync: Ready';
+      }
+
+      function setSyncIndicator(mode, label) {
+        syncIndicatorState.mode = mode;
+        syncIndicatorState.label = label || '';
+        renderSyncStatusPill();
+      }
+
+      function postEventToGoogleSheet(eventPayload) {
+        var targetUrl = String(googleSheetWebhookUrl || '').trim();
+        if (!isConfiguredWebhookUrl(targetUrl)) {
+          setSyncIndicator('idle', 'Sync: Webhook Not Configured');
+          return;
+        }
+
+        var bodyPayload = Object.assign(
+          {
+            timestamp: new Date().toISOString(),
+            source: 'quick-rent-log-40-units'
+          },
+          eventPayload
+        );
+
+        setSyncIndicator('syncing', 'Sync: Sending to Sheet...');
+
+        try {
+          fetch(targetUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(bodyPayload)
+          })
+            .then(function (response) {
+              if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+              }
+              var nowTime = new Date().toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+              });
+              setSyncIndicator('synced', 'Sync: Sent at ' + nowTime);
+            })
+            .catch(function (err) {
+              console.warn('Google Sheet background sync failed:', err);
+              setSyncIndicator('error', 'Sync: Failed (Saved Locally)');
+            });
+        } catch (err) {
+          console.warn('Google Sheet background fetch error:', err);
+          setSyncIndicator('error', 'Sync: Failed (Saved Locally)');
+        }
+      }
+
+      /* ========================================================================
+         Banner & Confirmation Modal Helpers
+         ======================================================================== */
+      var bannerTimer = null;
+      var bannerEl = document.getElementById('statusBanner');
+      var bannerTextEl = document.getElementById('statusBannerText');
+      var dismissBannerBtn = document.getElementById('dismissBannerBtn');
+
+      function showBanner(msg, variant) {
+        if (!bannerEl || !bannerTextEl) return;
+        bannerTextEl.textContent = msg;
+        bannerEl.className = 'status-banner';
+        if (variant === 'success') bannerEl.classList.add('is-success');
+        else if (variant === 'warning') bannerEl.classList.add('is-warning');
+        else if (variant === 'error') bannerEl.classList.add('is-error');
+        bannerEl.classList.remove('hidden');
+
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(function () {
+          bannerEl.classList.add('hidden');
+        }, 4500);
+      }
+
+      dismissBannerBtn.addEventListener('click', function () {
+        bannerEl.classList.add('hidden');
+      });
+
+      var confirmModalEl = document.getElementById('confirmModal');
+      var confirmTitleEl = document.getElementById('confirmModalTitle');
+      var confirmMessageEl = document.getElementById('confirmModalMessage');
+      var confirmCancelBtn = document.getElementById('confirmCancelBtn');
+      var confirmProceedBtn = document.getElementById('confirmProceedBtn');
+
+      function askConfirmation(title, message, proceedLabel, actionFn) {
+        pendingConfirmAction = actionFn;
+        confirmTitleEl.textContent = title;
+        confirmMessageEl.textContent = message;
+        confirmProceedBtn.textContent = proceedLabel || 'Confirm';
+        confirmModalEl.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        pendingConfirmAction = null;
+        confirmModalEl.classList.add('hidden');
+      }
+
+      confirmCancelBtn.addEventListener('click', closeModal);
+      confirmModalEl.addEventListener('click', function (e) {
+        if (e.target === confirmModalEl) closeModal();
+      });
+      confirmProceedBtn.addEventListener('click', function () {
+        var fn = pendingConfirmAction;
+        closeModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      /* ========================================================================
+         Calculations: Tenant Rent, Section 8 HAP & Contract Rent
+         ======================================================================== */
+      function getBuildings() {
+        var seen = {};
+        var out = [];
+        for (var i = 0; i < state.units.length; i++) {
+          var b = state.units[i].building;
+          if (!seen[b]) {
+            seen[b] = true;
+            out.push(b);
+          }
+        }
+        return out;
+      }
+
+      function computeSnapshot(monthKey, buildingFilter) {
+        var bFilter = buildingFilter || 'ALL';
+        var scopedUnits = state.units.filter(function (u) {
+          return bFilter === 'ALL' || u.building === bFilter;
+        });
+
+        var idSet = {};
+        for (var i = 0; i < scopedUnits.length; i++) {
+          idSet[scopedUnits[i].id] = true;
+        }
+
+        var monthPayments = state.payments.filter(function (p) {
+          return p.month === monthKey && idSet[p.unitId];
+        });
+
+        var monthHap = state.hapReceipts.filter(function (h) {
+          return h.month === monthKey && idSet[h.unitId];
+        });
+
+        var paidByUnit = {};
+        for (var pIdx = 0; pIdx < monthPayments.length; pIdx++) {
+          var pay = monthPayments[pIdx];
+          paidByUnit[pay.unitId] = roundMoney((paidByUnit[pay.unitId] || 0) + pay.amount);
+        }
+
+        var hapByUnit = {};
+        for (var hIdx = 0; hIdx < monthHap.length; hIdx++) {
+          var hap = monthHap[hIdx];
+          hapByUnit[hap.unitId] = hap;
+        }
+
+        var tenantExpectedTotal = 0;
+        var tenantCollectedTotal = 0;
+        var hapExpectedTotal = 0;
+        var hapCollectedTotal = 0;
+        var unpaidTenantBalance = 0;
+        var unpaidTenantUnitsCount = 0;
+        var pendingHapCount = 0;
+
+        var rows = scopedUnits.map(function (unit) {
+          var tExp = roundMoney(unit.tenantExpected);
+          var hExp = roundMoney(unit.hapExpected);
+          var contractRent = roundMoney(tExp + hExp);
+
+          var tPaid = roundMoney(paidByUnit[unit.id] || 0);
+          var tDue = Math.max(0, roundMoney(tExp - tPaid));
+          var isTenantPaid = tPaid >= tExp;
+
+          var hapEntry = hapByUnit[unit.id] || null;
+          var hasHap = hExp > 0;
+          var isHapReceived = hasHap ? Boolean(hapEntry) : true;
+          var hCollected = hasHap && hapEntry ? roundMoney(hapEntry.amount) : 0;
+
+          tenantExpectedTotal = roundMoney(tenantExpectedTotal + tExp);
+          tenantCollectedTotal = roundMoney(tenantCollectedTotal + tPaid);
+          hapExpectedTotal = roundMoney(hapExpectedTotal + hExp);
+          hapCollectedTotal = roundMoney(hapCollectedTotal + hCollected);
+
+          if (!isTenantPaid) {
+            unpaidTenantUnitsCount += 1;
+            unpaidTenantBalance = roundMoney(unpaidTenantBalance + tDue);
+          }
+          if (hasHap && !isHapReceived) {
+            pendingHapCount += 1;
+          }
+
+          return {
+            unit: unit,
+            tenantExpected: tExp,
+            hapExpected: hExp,
+            contractRent: contractRent,
+            tenantPaid: tPaid,
+            tenantDue: tDue,
+            isTenantPaid: isTenantPaid,
+            hasHap: hasHap,
+            hapEntry: hapEntry,
+            isHapReceived: isHapReceived,
+            hapCollected: hCollected
+          };
+        });
+
+        var totalContractExpected = roundMoney(tenantExpectedTotal + hapExpectedTotal);
+        var totalCollected = roundMoney(tenantCollectedTotal + hapCollectedTotal);
+
+        return {
+          rows: rows,
+          unpaidRows: rows.filter(function (r) { return !r.isTenantPaid; }),
+          hapEligibleRows: rows.filter(function (r) { return r.hasHap; }),
+          monthPayments: monthPayments.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }),
+          monthHap: monthHap.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }),
+          tenantExpectedTotal: tenantExpectedTotal,
+          tenantCollectedTotal: tenantCollectedTotal,
+          hapExpectedTotal: hapExpectedTotal,
+          hapCollectedTotal: hapCollectedTotal,
+          unpaidTenantBalance: unpaidTenantBalance,
+          unpaidTenantUnitsCount: unpaidTenantUnitsCount,
+          pendingHapCount: pendingHapCount,
+          totalContractExpected: totalContractExpected,
+          totalCollected: totalCollected
+        };
+      }
+
+      /* ========================================================================
+         DOM Elements & UI Rendering
+         ======================================================================== */
+      var monthSelectorEl = document.getElementById('monthSelector');
+
+      var kpiUnpaidBalanceEl = document.getElementById('kpiUnpaidBalance');
+      var kpiUnpaidCountEl = document.getElementById('kpiUnpaidCount');
+      var kpiUnpaidSubEl = document.getElementById('kpiUnpaidSub');
+
+      var kpiTenantCollectedEl = document.getElementById('kpiTenantCollected');
+      var kpiTenantExpectedEl = document.getElementById('kpiTenantExpected');
+      var kpiTenantSubEl = document.getElementById('kpiTenantSub');
+
+      var kpiHapCollectedEl = document.getElementById('kpiHapCollected');
+      var kpiHapExpectedEl = document.getElementById('kpiHapExpected');
+      var kpiHapSubEl = document.getElementById('kpiHapSub');
+
+      var kpiTotalContractEl = document.getElementById('kpiTotalContract');
+      var kpiTotalCollectedEl = document.getElementById('kpiTotalCollected');
+      var kpiTotalSubEl = document.getElementById('kpiTotalSub');
+
+      var tabUnpaidBtn = document.getElementById('tabUnpaid');
+      var tabLogBtn = document.getElementById('tabLog');
+      var tabUnitsBtn = document.getElementById('tabUnits');
+      var badgeUnpaidEl = document.getElementById('badgeUnpaid');
+      var badgeLogEl = document.getElementById('badgeLog');
+
+      var viewUnpaidEl = document.getElementById('viewUnpaid');
+      var viewLogEl = document.getElementById('viewLog');
+      var viewUnitsEl = document.getElementById('viewUnits');
+
+      var unpaidSearchInput = document.getElementById('unpaidSearchInput');
+      var unpaidBuildingSelect = document.getElementById('unpaidBuildingSelect');
+      var buildingPillsContainer = document.getElementById('buildingPillsContainer');
+      var unpaidUnitsListEl = document.getElementById('unpaidUnitsList');
+
+      var logSearchInput = document.getElementById('logSearchInput');
+      var logBuildingSelect = document.getElementById('logBuildingSelect');
+      var logMonthTitleEl = document.getElementById('logMonthTitle');
+      var tenantPaymentsLogListEl = document.getElementById('tenantPaymentsLogList');
+      var hapStatusUnitsListEl = document.getElementById('hapStatusUnitsList');
+
+      var unitsSearchInput = document.getElementById('unitsSearchInput');
+      var unitsBuildingSelect = document.getElementById('unitsBuildingSelect');
+      var unitsEditorListEl = document.getElementById('unitsEditorList');
+
+      function renderKpis(snap) {
+        kpiUnpaidBalanceEl.textContent = formatCurrency(snap.unpaidTenantBalance);
+        kpiUnpaidCountEl.textContent = snap.unpaidTenantUnitsCount + ' unit(s)';
+        kpiUnpaidSubEl.textContent = snap.unpaidTenantUnitsCount === 0
+          ? 'All tenant portions collected'
+          : 'Remaining tenant rent due';
+
+        kpiTenantCollectedEl.textContent = formatCurrency(snap.tenantCollectedTotal);
+        kpiTenantExpectedEl.textContent = 'of ' + formatCurrency(snap.tenantExpectedTotal);
+        var tPct = snap.tenantExpectedTotal > 0
+          ? Math.min(100, Math.round((snap.tenantCollectedTotal / snap.tenantExpectedTotal) * 100))
+          : 0;
+        kpiTenantSubEl.textContent = tPct + '% of expected tenant rent collected';
+
+        kpiHapCollectedEl.textContent = formatCurrency(snap.hapCollectedTotal);
+        kpiHapExpectedEl.textContent = '/ ' + formatCurrency(snap.hapExpectedTotal);
+        kpiHapSubEl.textContent = snap.pendingHapCount + ' Section 8 HAP unit(s) unreceived';
+
+        kpiTotalContractEl.textContent = formatCurrency(snap.totalContractExpected);
+        kpiTotalCollectedEl.textContent = formatCurrency(snap.totalCollected) + ' in';
+        var cPct = snap.totalContractExpected > 0
+          ? Math.min(100, Math.round((snap.totalCollected / snap.totalContractExpected) * 100))
+          : 0;
+        kpiTotalSubEl.textContent = cPct + '% of total contract rent received';
+      }
+
+      function renderTabs(snap) {
+        var items = [
+          { id: 'unpaid', btn: tabUnpaidBtn, view: viewUnpaidEl },
+          { id: 'log', btn: tabLogBtn, view: viewLogEl },
+          { id: 'units', btn: tabUnitsBtn, view: viewUnitsEl }
+        ];
+        for (var i = 0; i < items.length; i++) {
+          var active = state.activeTab === items[i].id;
+          items[i].btn.classList.toggle('is-active', active);
+          items[i].btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          items[i].view.classList.toggle('hidden', !active);
+        }
+
+        badgeUnpaidEl.textContent = String(snap.unpaidTenantUnitsCount);
+        badgeLogEl.textContent = String(snap.monthPayments.length + snap.monthHap.length);
+      }
+
+      function renderBuildingControls() {
+        var buildings = getBuildings();
+        var optionsHtml = '<option value="ALL">All Buildings (' + state.units.length + ' Units)</option>' +
+          buildings.map(function (b) {
+            return '<option value="' + escapeAttr(b) + '">' + escapeHtml(b) + '</option>';
+          }).join('');
+
+        unpaidBuildingSelect.innerHTML = optionsHtml;
+        unpaidBuildingSelect.value = state.buildingFilter;
+
+        logBuildingSelect.innerHTML = optionsHtml;
+        logBuildingSelect.value = state.buildingFilter;
+
+        unitsBuildingSelect.innerHTML = optionsHtml;
+        unitsBuildingSelect.value = state.buildingFilter;
+
+        var pills = '<button type="button" class="building-pill' +
+          (state.buildingFilter === 'ALL' ? ' is-active' : '') +
+          '" data-building-pill="ALL">All Buildings</button>';
+
+        for (var i = 0; i < buildings.length; i++) {
+          var bName = buildings[i];
+          var isAct = state.buildingFilter === bName ? ' is-active' : '';
+          pills += '<button type="button" class="building-pill' + isAct +
+            '" data-building-pill="' + escapeAttr(bName) + '">' + escapeHtml(bName) + '</button>';
+        }
+        buildingPillsContainer.innerHTML = pills;
+      }
+
+      function getUnpaidDraft(unitId, defaultAmount) {
+        var d = unpaidDrafts[unitId] || {};
+        return {
+          amount: d.amount !== undefined ? d.amount : String(defaultAmount),
+          method: ['Cash', 'Check', 'Money Order'].indexOf(d.method) >= 0 ? d.method : 'Cash',
+          note: d.note !== undefined ? d.note : ''
+        };
+      }
+
+      function renderUnpaidTab(snap) {
+        unpaidSearchInput.value = state.unpaidSearch;
+        var q = state.unpaidSearch.trim().toLowerCase();
+
+        var filtered = snap.unpaidRows.filter(function (row) {
+          if (!q) return true;
+          var u = row.unit;
+          var sec8Label = row.hapExpected > 0 ? 'section 8 sec 8 hap voucher' : 'market';
+          return (
+            u.unitLabel.toLowerCase().indexOf(q) >= 0 ||
+            u.tenantName.toLowerCase().indexOf(q) >= 0 ||
+            u.building.toLowerCase().indexOf(q) >= 0 ||
+            sec8Label.indexOf(q) >= 0
+          );
+        });
+
+        if (filtered.length === 0) {
+          unpaidUnitsListEl.innerHTML =
+            '<div class="empty-card">' +
+            '<div style="font-size:1.25rem;font-weight:800;" class="text-emerald">No Unpaid Tenant Rent Due</div>' +
+            '<p style="margin:6px 0 0;color:var(--text-secondary);font-weight:700;">' +
+            (snap.unpaidRows.length === 0
+              ? 'All tenant portions in this view are paid for ' + escapeHtml(formatMonthLabel(state.selectedMonth)) + '.'
+              : 'No unpaid units match your current search filter.') +
+            '</p></div>';
+          return;
+        }
+
+        var methods = ['Cash', 'Check', 'Money Order'];
+
+        unpaidUnitsListEl.innerHTML = filtered.map(function (row) {
+          var u = row.unit;
+          var draft = getUnpaidDraft(u.id, row.tenantDue);
+          var hasHap = row.hapExpected > 0;
+
+          var badges = '';
+          if (hasHap) badges += '<span class="badge-sec8">Section 8</span>';
+          if (row.tenantPaid > 0 && row.tenantDue > 0) {
+            badges += '<span class="badge-partial">Partial (' + escapeHtml(formatCurrency(row.tenantPaid)) + ' paid)</span>';
+          }
+          if (hasHap) {
+            badges += row.isHapReceived
+              ? '<span class="badge-paid">HAP Received</span>'
+              : '<span class="badge-unreceived">HAP Unreceived</span>';
+          }
+
+          var methodButtonsHtml = methods.map(function (m) {
+            var sel = draft.method === m ? ' is-selected' : '';
+            return '<button type="button" class="method-btn' + sel + '" data-select-method="' +
+              escapeAttr(u.id) + '" data-method="' + escapeAttr(m) + '">' + escapeHtml(m) + '</button>';
+          }).join('');
+
+          return (
+            '<article class="unit-card" data-unpaid-card="' + escapeAttr(u.id) + '">' +
+              '<div class="unit-card-top">' +
+                '<div>' +
+                  '<div class="unit-title-group">' +
+                    '<span class="unit-code">' + escapeHtml(u.unitLabel) + '</span>' +
+                    '<span class="unit-building">' + escapeHtml(u.building) + '</span>' +
+                    badges +
+                  '</div>' +
+                  '<div class="tenant-name">' + escapeHtml(u.tenantName) + '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="amounts-strip tabular-nums">' +
+                '<div>' +
+                  '<div class="amount-box-label">Tenant Rent Due</div>' +
+                  '<div class="amount-box-val text-amber">' + escapeHtml(formatCurrency(row.tenantDue)) + '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="amount-box-label">HAP Expected</div>' +
+                  '<div class="amount-box-val text-indigo">' + escapeHtml(formatCurrency(row.hapExpected)) + '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="amount-box-label">Contract Rent</div>' +
+                  '<div class="amount-box-val">' + escapeHtml(formatCurrency(row.contractRent)) + '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="quick-log-box">' +
+                '<div class="quick-fields-grid">' +
+                  '<div>' +
+                    '<label for="pay-amt-' + escapeAttr(u.id) + '" class="mini-label">Amount Collected ($)</label>' +
+                    '<input id="pay-amt-' + escapeAttr(u.id) + '" type="number" step="0.01" min="0.01" inputmode="decimal" ' +
+                    'class="input-field tabular-nums unpaid-amt-input" data-unpaid-amt="' + escapeAttr(u.id) + '" ' +
+                    'value="' + escapeAttr(draft.amount) + '" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<span class="mini-label">One-Tap Payment Method</span>' +
+                    '<div class="method-group" role="group" aria-label="Payment method for ' + escapeAttr(u.unitLabel) + '">' +
+                      methodButtonsHtml +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div>' +
+                  '<label for="pay-note-' + escapeAttr(u.id) + '" class="mini-label">Note (Optional)</label>' +
+                  '<input id="pay-note-' + escapeAttr(u.id) + '" type="text" class="input-field unpaid-note-input" ' +
+                  'data-unpaid-note="' + escapeAttr(u.id) + '" placeholder="e.g., Check #1042, partial payment, handed to dad..." ' +
+                  'value="' + escapeAttr(draft.note) + '" />' +
+                '</div>' +
+
+                '<div class="quick-actions-row">' +
+                  '<button type="button" class="btn-primary-log tabular-nums" data-log-payment="' + escapeAttr(u.id) + '">' +
+                    'Log Tenant Payment' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderPaidAndHapTab(snap) {
+        logSearchInput.value = state.logSearch;
+        logMonthTitleEl.textContent = formatMonthLabel(state.selectedMonth);
+        var q = state.logSearch.trim().toLowerCase();
+
+        var unitMap = {};
+        for (var i = 0; i < state.units.length; i++) {
+          unitMap[state.units[i].id] = state.units[i];
+        }
+
+        // 1. Logged Tenant Payments with Undo / Delete
+        var filteredPayments = snap.monthPayments.filter(function (p) {
+          if (!q) return true;
+          var u = unitMap[p.unitId] || { unitLabel: '', tenantName: '', building: '' };
+          return (
+            u.unitLabel.toLowerCase().indexOf(q) >= 0 ||
+            u.tenantName.toLowerCase().indexOf(q) >= 0 ||
+            u.building.toLowerCase().indexOf(q) >= 0 ||
+            p.method.toLowerCase().indexOf(q) >= 0 ||
+            String(p.note || '').toLowerCase().indexOf(q) >= 0
+          );
+        });
+
+        if (filteredPayments.length === 0) {
+          tenantPaymentsLogListEl.innerHTML =
+            '<div class="empty-card"><p style="margin:0;font-weight:700;color:var(--text-secondary);">No tenant payments logged for ' +
+            escapeHtml(formatMonthLabel(state.selectedMonth)) + ' in this filter.</p></div>';
+        } else {
+          tenantPaymentsLogListEl.innerHTML = filteredPayments.map(function (p) {
+            var u = unitMap[p.unitId] || { unitLabel: p.unitId, tenantName: 'Unit', building: '' };
+            var noteHtml = p.note
+              ? '<div class="log-note">Note: ' + escapeHtml(p.note) + '</div>'
+              : '';
+            return (
+              '<div class="log-item">' +
+                '<div style="flex:1;min-width:220px;">' +
+                  '<div class="unit-title-group">' +
+                    '<span class="unit-code">' + escapeHtml(u.unitLabel) + '</span>' +
+                    '<span class="unit-building">' + escapeHtml(u.building) + '</span>' +
+                    '<span class="badge-paid">' + escapeHtml(p.method) + '</span>' +
+                    '<span class="unit-building tabular-nums">' + escapeHtml(p.date) + '</span>' +
+                  '</div>' +
+                  '<div class="tenant-name" style="margin-top:4px;">' +
+                    escapeHtml(u.tenantName) + ' • ' +
+                    '<strong class="text-emerald tabular-nums">' + escapeHtml(formatCurrency(p.amount)) + '</strong>' +
+                  '</div>' +
+                  noteHtml +
+                '</div>' +
+                '<button type="button" class="btn-delete" data-delete-payment="' + escapeAttr(p.id) + '">Undo / Delete</button>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // 2. Per-Unit Section 8 HAP Received / Unreceived Status & Quick Toggle / Logging
+        var filteredHapUnits = snap.hapEligibleRows.filter(function (row) {
+          if (!q) return true;
+          var u = row.unit;
+          var statusWord = row.isHapReceived ? 'received paid' : 'unreceived pending unpaid';
+          return (
+            u.unitLabel.toLowerCase().indexOf(q) >= 0 ||
+            u.tenantName.toLowerCase().indexOf(q) >= 0 ||
+            u.building.toLowerCase().indexOf(q) >= 0 ||
+            statusWord.indexOf(q) >= 0
+          );
+        });
+
+        if (filteredHapUnits.length === 0) {
+          hapStatusUnitsListEl.innerHTML =
+            '<div class="empty-card"><p style="margin:0;font-weight:700;color:var(--text-secondary);">No Section 8 HAP units match this filter.</p></div>';
+        } else {
+          hapStatusUnitsListEl.innerHTML = filteredHapUnits.map(function (row) {
+            var u = row.unit;
+            var draftAmt = hapAmountDrafts[u.id] !== undefined
+              ? hapAmountDrafts[u.id]
+              : String(row.hapEntry ? row.hapEntry.amount : row.hapExpected);
+
+            var statusBadge = row.isHapReceived
+              ? '<span class="badge-paid">HAP Received (' + escapeHtml(formatCurrency(row.hapCollected)) + ')</span>'
+              : '<span class="badge-unreceived">HAP Unreceived</span>';
+
+            var actionControls = row.isHapReceived
+              ? '<button type="button" class="btn-secondary" data-toggle-hap-unreceived="' + escapeAttr(row.hapEntry.id) + '">' +
+                'Mark Unreceived' +
+                '</button>'
+              : '<div class="hap-quick-row">' +
+                  '<input type="number" step="0.01" min="0" inputmode="decimal" aria-label="HAP amount for ' + escapeAttr(u.unitLabel) + '" ' +
+                  'class="hap-amt-inline tabular-nums" data-hap-draft="' + escapeAttr(u.id) + '" value="' + escapeAttr(draftAmt) + '" />' +
+                  '<button type="button" class="btn-hap tabular-nums" data-log-hap-unit="' + escapeAttr(u.id) + '">' +
+                    'Mark HAP Received' +
+                  '</button>' +
+                '</div>';
+
+            return (
+              '<div class="log-item">' +
+                '<div>' +
+                  '<div class="unit-title-group">' +
+                    '<span class="unit-code">' + escapeHtml(u.unitLabel) + '</span>' +
+                    '<span class="unit-building">' + escapeHtml(u.building) + '</span>' +
+                    statusBadge +
+                  '</div>' +
+                  '<div class="tenant-name" style="margin-top:4px;">' +
+                    escapeHtml(u.tenantName) + ' • Expected HAP: ' +
+                    '<strong class="text-indigo tabular-nums">' + escapeHtml(formatCurrency(row.hapExpected)) + '</strong>' +
+                  '</div>' +
+                '</div>' +
+                actionControls +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderUnitsTab() {
+        var webhookInputEl = document.getElementById('webhookUrlInput');
+        if (webhookInputEl && document.activeElement !== webhookInputEl) {
+          webhookInputEl.value = googleSheetWebhookUrl;
+        }
+        renderSyncStatusPill();
+
+        unitsSearchInput.value = state.unitsSearch;
+        var q = state.unitsSearch.trim().toLowerCase();
+        var bFilter = state.buildingFilter;
+
+        var filtered = state.units.filter(function (u) {
+          if (bFilter !== 'ALL' && u.building !== bFilter) return false;
+          if (!q) return true;
+          var sec8Tag = u.hapExpected > 0 ? 'section 8 sec 8 hap voucher' : 'market';
+          return (
+            u.unitLabel.toLowerCase().indexOf(q) >= 0 ||
+            u.tenantName.toLowerCase().indexOf(q) >= 0 ||
+            u.building.toLowerCase().indexOf(q) >= 0 ||
+            sec8Tag.indexOf(q) >= 0
+          );
+        });
+
+        if (filtered.length === 0) {
+          unitsEditorListEl.innerHTML =
+            '<div class="empty-card"><p style="margin:0;font-weight:700;color:var(--text-secondary);">No units match your search or building filter.</p></div>';
+          return;
+        }
+
+        unitsEditorListEl.innerHTML = filtered.map(function (u) {
+          var contractTotal = roundMoney(u.tenantExpected + u.hapExpected);
+          return (
+            '<article class="unit-card" data-unit-editor="' + escapeAttr(u.id) + '">' +
+              '<div class="unit-card-top">' +
+                '<div class="unit-title-group">' +
+                  '<span class="unit-code">' + escapeHtml(u.unitLabel) + '</span>' +
+                  (u.hapExpected > 0
+                    ? '<span class="badge-sec8">Section 8</span>'
+                    : '<span class="unit-building">Market</span>') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="editor-grid">' +
+                '<div>' +
+                  '<label for="ed-label-' + escapeAttr(u.id) + '" class="mini-label">Unit Label</label>' +
+                  '<input id="ed-label-' + escapeAttr(u.id) + '" type="text" class="input-field ed-label" value="' + escapeAttr(u.unitLabel) + '" />' +
+                '</div>' +
+                '<div>' +
+                  '<label for="ed-bldg-' + escapeAttr(u.id) + '" class="mini-label">Building</label>' +
+                  '<input id="ed-bldg-' + escapeAttr(u.id) + '" type="text" class="input-field ed-building" value="' + escapeAttr(u.building) + '" />' +
+                '</div>' +
+                '<div>' +
+                  '<label for="ed-tenant-' + escapeAttr(u.id) + '" class="mini-label">Tenant Name</label>' +
+                  '<input id="ed-tenant-' + escapeAttr(u.id) + '" type="text" class="input-field ed-tenant" value="' + escapeAttr(u.tenantName) + '" />' +
+                '</div>' +
+                '<div>' +
+                  '<label for="ed-texp-' + escapeAttr(u.id) + '" class="mini-label">Tenant Expected ($)</label>' +
+                  '<input id="ed-texp-' + escapeAttr(u.id) + '" type="number" step="0.01" min="0" inputmode="decimal" ' +
+                  'class="input-field tabular-nums ed-tenant-exp" value="' + escapeAttr(String(u.tenantExpected)) + '" />' +
+                '</div>' +
+                '<div>' +
+                  '<label for="ed-hexp-' + escapeAttr(u.id) + '" class="mini-label">Section 8 HAP Expected ($)</label>' +
+                  '<input id="ed-hexp-' + escapeAttr(u.id) + '" type="number" step="0.01" min="0" inputmode="decimal" ' +
+                  'class="input-field tabular-nums ed-hap-exp" value="' + escapeAttr(String(u.hapExpected)) + '" />' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="editor-footer">' +
+                '<div class="total-contract-pill tabular-nums" data-editor-contract>' +
+                  'Contract Rent: ' + escapeHtml(formatCurrency(contractTotal)) +
+                '</div>' +
+                '<button type="button" class="btn-save-unit" data-save-unit="' + escapeAttr(u.id) + '">Save Unit</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderAll() {
+        monthSelectorEl.value = state.selectedMonth;
+        renderBuildingControls();
+        var snap = computeSnapshot(state.selectedMonth, state.buildingFilter);
+        renderKpis(snap);
+        renderTabs(snap);
+        renderUnpaidTab(snap);
+        renderPaidAndHapTab(snap);
+        renderUnitsTab();
+      }
+
+      /* ========================================================================
+         Event Listeners & Actions
+         ======================================================================== */
+      monthSelectorEl.addEventListener('change', function () {
+        if (monthSelectorEl.value) {
+          state.selectedMonth = monthSelectorEl.value;
+          saveState();
+          renderAll();
+        }
+      });
+
+      [tabUnpaidBtn, tabLogBtn, tabUnitsBtn].forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tabName = btn.getAttribute('data-tab');
+          if (tabName) {
+            state.activeTab = tabName;
+            saveState();
+            renderAll();
+          }
+        });
+      });
+
+      unpaidSearchInput.addEventListener('input', function () {
+        state.unpaidSearch = unpaidSearchInput.value;
+        saveState();
+        renderUnpaidTab(computeSnapshot(state.selectedMonth, state.buildingFilter));
+      });
+
+      unpaidBuildingSelect.addEventListener('change', function () {
+        state.buildingFilter = unpaidBuildingSelect.value;
+        saveState();
+        renderAll();
+      });
+
+      buildingPillsContainer.addEventListener('click', function (e) {
+        var pill = e.target.closest('[data-building-pill]');
+        if (!pill) return;
+        state.buildingFilter = pill.getAttribute('data-building-pill') || 'ALL';
+        saveState();
+        renderAll();
+      });
+
+      logSearchInput.addEventListener('input', function () {
+        state.logSearch = logSearchInput.value;
+        saveState();
+        renderPaidAndHapTab(computeSnapshot(state.selectedMonth, state.buildingFilter));
+      });
+
+      logBuildingSelect.addEventListener('change', function () {
+        state.buildingFilter = logBuildingSelect.value;
+        saveState();
+        renderAll();
+      });
+
+      unitsSearchInput.addEventListener('input', function () {
+        state.unitsSearch = unitsSearchInput.value;
+        saveState();
+        renderUnitsTab();
+      });
+
+      unitsBuildingSelect.addEventListener('change', function () {
+        state.buildingFilter = unitsBuildingSelect.value;
+        saveState();
+        renderAll();
+      });
+
+      var saveWebhookBtnEl = document.getElementById('saveWebhookBtn');
+      var webhookUrlInputEl = document.getElementById('webhookUrlInput');
+      if (saveWebhookBtnEl && webhookUrlInputEl) {
+        saveWebhookBtnEl.addEventListener('click', function () {
+          var entered = webhookUrlInputEl.value.trim();
+          googleSheetWebhookUrl = saveWebhookUrl(entered);
+          webhookUrlInputEl.value = googleSheetWebhookUrl;
+
+          if (!entered) {
+            setSyncIndicator('idle', 'Sync: Webhook Cleared');
+            showBanner('Cleared Google Sheets webhook URL. Local logging continues normally.', 'warning');
+            return;
+          }
+
+          if (!isConfiguredWebhookUrl(googleSheetWebhookUrl)) {
+            setSyncIndicator('error', 'Sync: Enter Valid /exec URL');
+            showBanner('Saved URL, but please use a full https:// Apps Script /exec URL with a real deployment ID.', 'warning');
+            return;
+          }
+
+          setSyncIndicator('idle', 'Sync: Ready');
+          showBanner('Saved Google Sheets webhook URL for automatic background sync.', 'success');
+        });
+      }
+
+      document.addEventListener('input', function (e) {
+        var target = e.target;
+        if (!target) return;
+
+        var uAmtId = target.getAttribute('data-unpaid-amt');
+        if (uAmtId) {
+          unpaidDrafts[uAmtId] = unpaidDrafts[uAmtId] || {};
+          unpaidDrafts[uAmtId].amount = target.value;
+          return;
+        }
+
+        var uNoteId = target.getAttribute('data-unpaid-note');
+        if (uNoteId) {
+          unpaidDrafts[uNoteId] = unpaidDrafts[uNoteId] || {};
+          unpaidDrafts[uNoteId].note = target.value;
+          return;
+        }
+
+        var hapDraftId = target.getAttribute('data-hap-draft');
+        if (hapDraftId) {
+          hapAmountDrafts[hapDraftId] = target.value;
+          return;
+        }
+
+        if (target.classList.contains('ed-tenant-exp') || target.classList.contains('ed-hap-exp')) {
+          var card = target.closest('[data-unit-editor]');
+          if (!card) return;
+          var tVal = Math.max(0, roundMoney(card.querySelector('.ed-tenant-exp').value));
+          var hVal = Math.max(0, roundMoney(card.querySelector('.ed-hap-exp').value));
+          var pill = card.querySelector('[data-editor-contract]');
+          if (pill) {
+            pill.textContent = 'Contract Rent: ' + formatCurrency(roundMoney(tVal + hVal));
+          }
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target) return;
+
+        // Select Cash / Check / Money Order button
+        var methodBtn = target.closest('[data-select-method]');
+        if (methodBtn) {
+          var unitId = methodBtn.getAttribute('data-select-method');
+          var method = methodBtn.getAttribute('data-method');
+          unpaidDrafts[unitId] = unpaidDrafts[unitId] || {};
+          unpaidDrafts[unitId].method = method;
+
+          var card = methodBtn.closest('[data-unpaid-card]');
+          if (card) {
+            card.querySelectorAll('[data-select-method]').forEach(function (b) {
+              b.classList.toggle('is-selected', b.getAttribute('data-method') === method);
+            });
+          }
+          return;
+        }
+
+        // Log Tenant Payment
+        var logPayBtn = target.closest('[data-log-payment]');
+        if (logPayBtn) {
+          var payUnitId = logPayBtn.getAttribute('data-log-payment');
+          var unit = state.units.find(function (u) { return u.id === payUnitId; });
+          if (!unit) return;
+
+          var uCard = logPayBtn.closest('[data-unpaid-card]');
+          var amtEl = uCard ? uCard.querySelector('.unpaid-amt-input') : null;
+          var noteEl = uCard ? uCard.querySelector('.unpaid-note-input') : null;
+          var activeMethodEl = uCard ? uCard.querySelector('[data-select-method].is-selected') : null;
+
+          var amount = roundMoney(amtEl ? amtEl.value : 0);
+          var noteText = noteEl ? noteEl.value.trim() : '';
+          var methodVal = (activeMethodEl && activeMethodEl.getAttribute('data-method')) ||
+            (unpaidDrafts[payUnitId] && unpaidDrafts[payUnitId].method) || 'Cash';
+
+          if (!Number.isFinite(amount) || amount <= 0) {
+            showBanner('Please enter an amount greater than $0 for ' + unit.unitLabel + '.', 'error');
+            return;
+          }
+
+          var payDate = getTodayDateString();
+          var newPayment = {
+            id: 'pay-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            unitId: unit.id,
+            month: state.selectedMonth,
+            amount: amount,
+            method: methodVal,
+            note: noteText,
+            date: payDate,
+            createdAt: Date.now()
+          };
+
+          state.payments.push(newPayment);
+          delete unpaidDrafts[payUnitId];
+          saveState();
+          renderAll();
+          showBanner('Logged ' + formatCurrency(amount) + ' (' + methodVal + ') for ' + unit.unitLabel + '.', 'success');
+
+          postEventToGoogleSheet({
+            eventType: 'tenant_payment_logged',
+            paymentId: newPayment.id,
+            month: state.selectedMonth,
+            date: payDate,
+            unitId: unit.id,
+            unitLabel: unit.unitLabel,
+            building: unit.building,
+            tenantName: unit.tenantName,
+            amount: amount,
+            method: methodVal,
+            notes: noteText,
+            hapStatus: unit.hapExpected > 0 ? 'Section 8' : 'Market'
+          });
+          return;
+        }
+
+        // Undo / Delete Tenant Payment
+        var delPayBtn = target.closest('[data-delete-payment]');
+        if (delPayBtn) {
+          var payId = delPayBtn.getAttribute('data-delete-payment');
+          var existingPayment = state.payments.find(function (p) { return p.id === payId; });
+          var existingUnit = existingPayment
+            ? state.units.find(function (u) { return u.id === existingPayment.unitId; })
+            : null;
+
+          askConfirmation(
+            'Undo / Delete Payment',
+            'Delete this logged tenant payment from ' + formatMonthLabel(state.selectedMonth) + '?',
+            'Delete',
+            function () {
+              state.payments = state.payments.filter(function (p) { return p.id !== payId; });
+              saveState();
+              renderAll();
+              showBanner('Deleted tenant payment entry.', 'warning');
+
+              postEventToGoogleSheet({
+                eventType: 'tenant_payment_deleted',
+                paymentId: payId,
+                month: existingPayment ? existingPayment.month : state.selectedMonth,
+                date: getTodayDateString(),
+                unitId: existingPayment ? existingPayment.unitId : '',
+                unitLabel: existingUnit ? existingUnit.unitLabel : '',
+                building: existingUnit ? existingUnit.building : '',
+                tenantName: existingUnit ? existingUnit.tenantName : '',
+                amount: existingPayment ? -Math.abs(roundMoney(existingPayment.amount)) : 0,
+                method: existingPayment ? existingPayment.method : '',
+                notes: existingPayment && existingPayment.note ? 'Deleted/Undone: ' + existingPayment.note : 'Deleted/Undone payment',
+                hapStatus: existingUnit && existingUnit.hapExpected > 0 ? 'Section 8' : 'Market'
+              });
+            }
+          );
+          return;
+        }
+
+        // Log Section 8 HAP Received
+        var logHapBtn = target.closest('[data-log-hap-unit]');
+        if (logHapBtn) {
+          var hapUnitId = logHapBtn.getAttribute('data-log-hap-unit');
+          var hapUnit = state.units.find(function (u) { return u.id === hapUnitId; });
+          if (!hapUnit) return;
+
+          var rowEl = logHapBtn.closest('.log-item');
+          var hapInput = rowEl ? rowEl.querySelector('[data-hap-draft]') : null;
+          var hapAmt = roundMoney(hapInput ? hapInput.value : hapUnit.hapExpected);
+
+          if (!Number.isFinite(hapAmt) || hapAmt < 0) {
+            showBanner('Enter a valid HAP amount ($0 or higher).', 'error');
+            return;
+          }
+
+          var hapDate = getTodayDateString();
+          var newHapEntry = {
+            id: 'hap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            unitId: hapUnit.id,
+            month: state.selectedMonth,
+            amount: hapAmt,
+            date: hapDate,
+            createdAt: Date.now()
+          };
+
+          // Replace existing receipt for same unit & month if present
+          state.hapReceipts = state.hapReceipts.filter(function (h) {
+            return !(h.unitId === hapUnit.id && h.month === state.selectedMonth);
+          });
+          state.hapReceipts.push(newHapEntry);
+          delete hapAmountDrafts[hapUnit.id];
+          saveState();
+          renderAll();
+          showBanner('Marked Section 8 HAP (' + formatCurrency(hapAmt) + ') received for ' + hapUnit.unitLabel + '.', 'success');
+
+          postEventToGoogleSheet({
+            eventType: 'section8_hap_received',
+            hapId: newHapEntry.id,
+            month: state.selectedMonth,
+            date: hapDate,
+            unitId: hapUnit.id,
+            unitLabel: hapUnit.unitLabel,
+            building: hapUnit.building,
+            tenantName: hapUnit.tenantName,
+            amount: hapAmt,
+            method: 'Section 8 HAP',
+            notes: 'Marked HAP Received',
+            hapStatus: 'Received'
+          });
+          return;
+        }
+
+        // Toggle HAP back to Unreceived
+        var unrecHapBtn = target.closest('[data-toggle-hap-unreceived]');
+        if (unrecHapBtn) {
+          var hapReceiptId = unrecHapBtn.getAttribute('data-toggle-hap-unreceived');
+          var existingHap = state.hapReceipts.find(function (h) { return h.id === hapReceiptId; });
+          var hapOwnerUnit = existingHap
+            ? state.units.find(function (u) { return u.id === existingHap.unitId; })
+            : null;
+
+          state.hapReceipts = state.hapReceipts.filter(function (h) { return h.id !== hapReceiptId; });
+          saveState();
+          renderAll();
+          showBanner('Marked Section 8 HAP as unreceived.', 'warning');
+
+          postEventToGoogleSheet({
+            eventType: 'section8_hap_unreceived',
+            hapId: hapReceiptId,
+            month: existingHap ? existingHap.month : state.selectedMonth,
+            date: getTodayDateString(),
+            unitId: existingHap ? existingHap.unitId : '',
+            unitLabel: hapOwnerUnit ? hapOwnerUnit.unitLabel : '',
+            building: hapOwnerUnit ? hapOwnerUnit.building : '',
+            tenantName: hapOwnerUnit ? hapOwnerUnit.tenantName : '',
+            amount: existingHap ? roundMoney(existingHap.amount) : 0,
+            method: 'Section 8 HAP',
+            notes: 'Marked HAP Unreceived',
+            hapStatus: 'Unreceived'
+          });
+          return;
+        }
+
+        // Save Unit & Splits
+        var saveUnitBtn = target.closest('[data-save-unit]');
+        if (saveUnitBtn) {
+          var editId = saveUnitBtn.getAttribute('data-save-unit');
+          var targetUnit = state.units.find(function (u) { return u.id === editId; });
+          var edCard = saveUnitBtn.closest('[data-unit-editor]');
+          if (!targetUnit || !edCard) return;
+
+          var newLabel = (edCard.querySelector('.ed-label').value || '').trim();
+          var newBldg = (edCard.querySelector('.ed-building').value || '').trim();
+          var newTenant = (edCard.querySelector('.ed-tenant').value || '').trim();
+          var newTExp = roundMoney(edCard.querySelector('.ed-tenant-exp').value);
+          var newHExp = roundMoney(edCard.querySelector('.ed-hap-exp').value);
+
+          if (!newLabel || !newBldg || !newTenant) {
+            showBanner('Unit label, building, and tenant name are required.', 'error');
+            return;
+          }
+          if (!Number.isFinite(newTExp) || newTExp < 0 || !Number.isFinite(newHExp) || newHExp < 0) {
+            showBanner('Expected tenant and HAP amounts must be $0 or higher.', 'error');
+            return;
+          }
+          if (roundMoney(newTExp + newHExp) <= 0) {
+            showBanner('Total contract rent must be greater than $0.', 'error');
+            return;
+          }
+
+          targetUnit.unitLabel = newLabel;
+          targetUnit.building = newBldg;
+          targetUnit.tenantName = newTenant;
+          targetUnit.tenantExpected = newTExp;
+          targetUnit.hapExpected = newHExp;
+
+          saveState();
+          renderAll();
+          showBanner(
+            'Saved ' + targetUnit.unitLabel + ' (Contract ' + formatCurrency(roundMoney(newTExp + newHExp)) + ').',
+            'success'
+          );
+        }
+      });
+
+      /* ========================================================================
+         Export CSV, Export JSON & Reset Defaults
+         ======================================================================== */
+      function csvEscape(val) {
+        var s = String(val == null ? '' : val);
+        if (/[",\n\r]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function downloadFile(filename, text, mimeType) {
+        try {
+          var blob = new Blob([text], { type: mimeType });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (err) {
+          showBanner('File download is not permitted inside this preview frame; save the HTML file directly to export.', 'warning');
+        }
+      }
+
+      document.getElementById('exportCsvBtn').addEventListener('click', function () {
+        var snap = computeSnapshot(state.selectedMonth, 'ALL');
+        var headers = [
+          'Month',
+          'Unit Label',
+          'Building',
+          'Tenant Name',
+          'Section 8',
+          'Tenant Expected',
+          'Tenant Paid',
+          'Unpaid Tenant Balance',
+          'Section 8 HAP Expected',
+          'Section 8 HAP Collected',
+          'Total Contract Rent Expected'
+        ];
+        var rowsCsv = [headers.map(csvEscape).join(',')];
+
+        for (var i = 0; i < snap.rows.length; i++) {
+          var r = snap.rows[i];
+          rowsCsv.push([
+            state.selectedMonth,
+            r.unit.unitLabel,
+            r.unit.building,
+            r.unit.tenantName,
+            r.hasHap ? 'Yes' : 'No',
+            r.tenantExpected,
+            r.tenantPaid,
+            r.tenantDue,
+            r.hapExpected,
+            r.hapCollected,
+            r.contractRent
+          ].map(csvEscape).join(','));
+        }
+
+        downloadFile('quick-rent-log-' + state.selectedMonth + '.csv', rowsCsv.join('\n'), 'text/csv;charset=utf-8;');
+        showBanner('Exported CSV report for ' + state.selectedMonth + '.', 'success');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        var data = {
+          exportedAt: new Date().toISOString(),
+          selectedMonth: state.selectedMonth,
+          units: state.units,
+          payments: state.payments,
+          hapReceipts: state.hapReceipts
+        };
+        downloadFile(
+          'quick-rent-log-backup-' + state.selectedMonth + '.json',
+          JSON.stringify(data, null, 2),
+          'application/json;charset=utf-8;'
+        );
+        showBanner('Exported full JSON backup.', 'success');
+      });
+
+      document.getElementById('resetDefaultsBtn').addEventListener('click', function () {
+        askConfirmation(
+          'Reset 40-Unit Defaults',
+          'Restore the default 40-unit roster, rent/HAP splits, and sample entries for the current month?',
+          'Reset Defaults',
+          function () {
+            unpaidDrafts = {};
+            hapAmountDrafts = {};
+            state = createDefaultState();
+            saveState();
+            renderAll();
+            showBanner('Reset all 40 units and splits to default values.', 'success');
+          }
+        );
+      });
+
+      // Initial render on load
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
